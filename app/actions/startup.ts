@@ -27,6 +27,9 @@ interface StartupFormData {
   highlights: string[]
   fundingReceived?: string
   teamSize?: number
+  graduationYear?: number
+  incubationPeriod?: string
+  productsServices?: string
   isActive: boolean
 }
 

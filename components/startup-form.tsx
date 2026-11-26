@@ -41,6 +41,9 @@ const startupFormSchema = z.object({
   highlights: z.array(z.string()).min(1, "At least one highlight is required"),
   fundingReceived: z.string().optional().or(z.literal("")),
   teamSize: z.number().positive().optional().or(z.literal(undefined)),
+  graduationYear: z.number().optional().or(z.literal(undefined)),
+  incubationPeriod: z.string().optional().or(z.literal("")),
+  productsServices: z.string().optional().or(z.literal("")),
   isActive: z.boolean(),
 })
 
@@ -71,6 +74,9 @@ export function StartupForm({ initialData, onSubmit, isLoading }: StartupFormPro
       highlights: [""],
       fundingReceived: "",
       teamSize: undefined,
+      graduationYear: undefined,
+      incubationPeriod: "",
+      productsServices: "",
       isActive: true,
     },
   })
@@ -247,6 +253,62 @@ export function StartupForm({ initialData, onSubmit, isLoading }: StartupFormPro
                 )}
               />
             </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="incubationPeriod"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Incubation Period (Optional)</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g. 2021 - 2023" {...field} />
+                    </FormControl>
+                    <FormDescription>Duration spent in STEP incubation</FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="graduationYear"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Graduation Year (Optional)</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        placeholder="2023"
+                        {...field}
+                        onChange={(e) => field.onChange(e.target.value ? parseInt(e.target.value) : undefined)}
+                        value={field.value || ""}
+                      />
+                    </FormControl>
+                    <FormDescription>Year graduated (for success stories)</FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <FormField
+              control={form.control}
+              name="productsServices"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Products & Services (Optional)</FormLabel>
+                  <FormControl>
+                    <Textarea
+                      placeholder="Summary of core products, services, or innovations offered..."
+                      rows={2}
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <FormField

@@ -64,12 +64,31 @@ export async function createFaculty(formData: FormData) {
     const linkedIn = formData.get("linkedIn") as string
     const teachesDiploma = formData.get("teachesDiploma") === "true"
     const teachesTraining = formData.get("teachesTraining") === "true"
+    const roleType = (formData.get("roleType") as string) || "FACULTY"
     const isActive = formData.get("isActive") === "true"
     const imageFile = formData.get("imageFile") as File | null
     
-    // Parse qualifications
+    // Parse and sanitize qualifications (filter out empty strings to avoid blank checkpoints)
     const qualificationsJson = formData.get("qualifications") as string
-    const qualifications = qualificationsJson ? JSON.parse(qualificationsJson) : []
+    const qualifications = qualificationsJson 
+      ? (JSON.parse(qualificationsJson) as string[]).filter((q) => typeof q === "string" && q.trim().length > 0) 
+      : []
+
+    // Parse and sanitize teachingProvided
+    const teachingProvidedJson = formData.get("teachingProvided") as string
+    const teachingProvided = teachingProvidedJson
+      ? (JSON.parse(teachingProvidedJson) as string[]).filter((t) => typeof t === "string" && t.trim().length > 0)
+      : []
+
+    // Parse and sanitize expertise
+    const expertiseJson = formData.get("expertise") as string
+    const expertise = expertiseJson
+      ? (JSON.parse(expertiseJson) as string[]).filter((e) => typeof e === "string" && e.trim().length > 0)
+      : []
+
+    // Parse projectsDelivered
+    const projectsDeliveredJson = formData.get("projectsDelivered") as string
+    const projectsDelivered = projectsDeliveredJson ? JSON.parse(projectsDeliveredJson) : undefined
 
     const slug = generateSlug(name)
 
@@ -98,6 +117,10 @@ export async function createFaculty(formData: FormData) {
         photoUrl: finalPhotoUrl || undefined,
         specialization: specialization || undefined,
         qualifications,
+        teachingProvided,
+        expertise,
+        projectsDelivered,
+        roleType,
         experience: experience || undefined,
         bio: bio || undefined,
         teachesDiploma,
@@ -139,12 +162,31 @@ export async function updateFaculty(id: string, formData: FormData) {
     const linkedIn = formData.get("linkedIn") as string
     const teachesDiploma = formData.get("teachesDiploma") === "true"
     const teachesTraining = formData.get("teachesTraining") === "true"
+    const roleType = (formData.get("roleType") as string) || "FACULTY"
     const isActive = formData.get("isActive") === "true"
     const imageFile = formData.get("imageFile") as File | null
     
-    // Parse qualifications
+    // Parse and sanitize qualifications (filter out empty strings to avoid blank checkpoints)
     const qualificationsJson = formData.get("qualifications") as string
-    const qualifications = qualificationsJson ? JSON.parse(qualificationsJson) : []
+    const qualifications = qualificationsJson 
+      ? (JSON.parse(qualificationsJson) as string[]).filter((q) => typeof q === "string" && q.trim().length > 0) 
+      : []
+
+    // Parse and sanitize teachingProvided
+    const teachingProvidedJson = formData.get("teachingProvided") as string
+    const teachingProvided = teachingProvidedJson
+      ? (JSON.parse(teachingProvidedJson) as string[]).filter((t) => typeof t === "string" && t.trim().length > 0)
+      : []
+
+    // Parse and sanitize expertise
+    const expertiseJson = formData.get("expertise") as string
+    const expertise = expertiseJson
+      ? (JSON.parse(expertiseJson) as string[]).filter((e) => typeof e === "string" && e.trim().length > 0)
+      : []
+
+    // Parse projectsDelivered
+    const projectsDeliveredJson = formData.get("projectsDelivered") as string
+    const projectsDelivered = projectsDeliveredJson ? JSON.parse(projectsDeliveredJson) : undefined
 
     const slug = generateSlug(name)
 
@@ -174,6 +216,10 @@ export async function updateFaculty(id: string, formData: FormData) {
         photoUrl: finalPhotoUrl || undefined,
         specialization: specialization || undefined,
         qualifications,
+        teachingProvided,
+        expertise,
+        projectsDelivered,
+        roleType,
         experience: experience || undefined,
         bio: bio || undefined,
         teachesDiploma,

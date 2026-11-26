@@ -4,6 +4,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Lightbulb, TrendingUp, Users, Target, Calendar, Award, ArrowRight, Rocket } from "lucide-react"
+import Link from "next/link"
+import { prisma } from "@/lib/prisma"
 
 export const metadata = {
   title: "Entrepreneurship & Innovation",
@@ -83,7 +85,13 @@ const mockEvents = [
   }
 ]
 
-export default function EntrepreneurshipPage() {
+export default async function EntrepreneurshipPage() {
+  const dbStartups = await prisma.startup.findMany({
+    where: { isActive: true },
+    orderBy: { createdAt: "desc" },
+  })
+  const graduatedStartups = dbStartups.filter((s) => s.status === "GRADUATED")
+
   return (
     <div className="py-16">
       <Container>
@@ -91,7 +99,7 @@ export default function EntrepreneurshipPage() {
           {/* Hero Section */}
           <div className="text-center mb-12">
             <h1 className="text-4xl font-bold mb-4 flex items-center justify-center gap-3">
-              <Rocket className="h-8 w-8" />
+              <Rocket className="h-8 w-8 text-primary" />
               Entrepreneurship & Innovation
             </h1>
             <p className="text-xl text-muted-foreground mb-8">
@@ -104,13 +112,17 @@ export default function EntrepreneurshipPage() {
                 provide practical experience, and connect you with industry experts.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Button size="lg">
-                  <Target className="h-5 w-5 mr-2" />
-                  Apply for Incubation
+                <Button size="lg" asChild>
+                  <Link href="/apply?program=incubation">
+                    <Target className="h-5 w-5 mr-2" />
+                    Apply for Incubation
+                  </Link>
                 </Button>
-                <Button variant="outline" size="lg">
-                  <Calendar className="h-5 w-5 mr-2" />
-                  Upcoming Events
+                <Button variant="outline" size="lg" asChild>
+                  <Link href="/incubation">
+                    <Lightbulb className="h-5 w-5 mr-2" />
+                    Explore Incubation Center
+                  </Link>
                 </Button>
               </div>
             </div>
@@ -176,29 +188,79 @@ export default function EntrepreneurshipPage() {
 
             <TabsContent value="startups" className="space-y-6">
               <div className="text-center mb-8">
-                <h2 className="text-3xl font-bold mb-4">Alumni Success Stories</h2>
+                <h2 className="text-3xl font-bold mb-4">Graduated Startup Success Stories</h2>
                 <p className="text-muted-foreground">
-                  Meet our successful entrepreneurs who turned their ideas into thriving businesses
+                  Meet our successful entrepreneurs who graduated from STEP GNDEC&apos;s incubation programme
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {mockStartups.map((startup, index) => (
-                  <Card key={index} className="hover:shadow-lg transition-shadow">
-                    <CardHeader>
-                      <div className="flex items-start gap-4">
-                        <div className="w-12 h-12 bg-linear-to-br from-primary to-brand-600 rounded-lg flex items-center justify-center text-white font-bold">
-                          {startup.name[0]}
+              {graduatedStartups.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {graduatedStartups.map((startup) => (
+                    <Card key={startup.id} className="hover:shadow-lg transition-shadow flex flex-col justify-between">
+                      <CardHeader>
+                        <div className="flex items-start gap-4">
+                          {startup.logoUrl ? (
+                            <div className="w-12 h-12 rounded-lg overflow-hidden shrink-0 border">
+                              <img
+                                src={startup.logoUrl}
+                                alt={startup.name}
+                                className="w-full h-full object-cover"
+                              />
+                            </div>
+                          ) : (
+                            <div className="w-12 h-12 bg-linear-to-br from-primary to-brand-600 rounded-lg flex items-center justify-center text-white font-bold shrink-0">
+                              {startup.name[0]}
+                            </div>
+                          )}
+                          <div className="flex-1 min-w-0">
+                            <CardTitle className="text-xl truncate">{startup.name}</CardTitle>
+                            <p className="text-primary font-semibold text-sm truncate">
+                              {startup.founderNames?.length > 0 ? startup.founderNames.join(", ") : "Founder"}
+                            </p>
+                            <Badge variant="outline" className="mt-1">{startup.sector}</Badge>
+                          </div>
                         </div>
-                        <div className="flex-1">
-                          <CardTitle className="text-xl">{startup.name}</CardTitle>
-                          <p className="text-primary font-semibold text-sm">{startup.founder}</p>
-                          <Badge variant="outline" className="mt-1">{startup.industry}</Badge>
+                      </CardHeader>
+                      <CardContent className="space-y-4">
+                        <p className="text-muted-foreground text-sm line-clamp-3">{startup.description}</p>
+                        
+                        <div className="flex flex-wrap items-center justify-between text-xs text-muted-foreground pt-2 border-t gap-2">
+                          <span className="font-semibold text-green-600 bg-green-500/10 px-2 py-0.5 rounded">
+                            Graduated {startup.graduationYear ? `(${startup.graduationYear})` : ""}
+                          </span>
+                          {startup.incubationPeriod && (
+                            <span>{startup.incubationPeriod}</span>
+                          )}
                         </div>
-                      </div>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="space-y-3">
+
+                        <Button variant="outline" className="w-full" asChild>
+                          <Link href={`/startups/${startup.slug}`}>
+                            <TrendingUp className="h-4 w-4 mr-2" />
+                            View Full Story
+                          </Link>
+                        </Button>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {mockStartups.map((startup, index) => (
+                    <Card key={index} className="hover:shadow-lg transition-shadow flex flex-col justify-between">
+                      <CardHeader>
+                        <div className="flex items-start gap-4">
+                          <div className="w-12 h-12 bg-linear-to-br from-primary to-brand-600 rounded-lg flex items-center justify-center text-white font-bold">
+                            {startup.name[0]}
+                          </div>
+                          <div className="flex-1">
+                            <CardTitle className="text-xl">{startup.name}</CardTitle>
+                            <p className="text-primary font-semibold text-sm">{startup.founder}</p>
+                            <Badge variant="outline" className="mt-1">{startup.industry}</Badge>
+                          </div>
+                        </div>
+                      </CardHeader>
+                      <CardContent className="space-y-4">
                         <p className="text-muted-foreground text-sm">{startup.description}</p>
                         
                         <div className="flex justify-between text-sm">
@@ -206,24 +268,36 @@ export default function EntrepreneurshipPage() {
                           <span className="text-muted-foreground">{startup.employees} employees</span>
                         </div>
 
-                        <Button variant="outline" className="w-full">
-                          <TrendingUp className="h-4 w-4 mr-2" />
-                          View Success Story
+                        <Button variant="outline" className="w-full" asChild>
+                          <Link href="/startups">
+                            <TrendingUp className="h-4 w-4 mr-2" />
+                            View Success Story
+                          </Link>
                         </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              )}
+
+              <div className="flex justify-center mt-6">
+                <Button variant="outline" size="lg" asChild>
+                  <Link href="/startups">
+                    View Complete Startup Portfolio ({dbStartups.length} Ventures) &rarr;
+                  </Link>
+                </Button>
               </div>
 
-              <div className="bg-brand-50 rounded-lg p-8 text-center">
+              <div className="bg-brand-50 rounded-lg p-8 text-center mt-6">
                 <h3 className="text-2xl font-bold mb-4">Join Our Success Stories</h3>
                 <p className="text-muted-foreground mb-6">
-                  Ready to turn your innovative idea into the next success story?
+                  Ready to turn your innovative idea into the next incubation success story?
                 </p>
-                <Button size="lg">
-                  <Rocket className="h-5 w-5 mr-2" />
-                  Start Your Journey
+                <Button size="lg" asChild>
+                  <Link href="/apply?program=incubation">
+                    <Rocket className="h-5 w-5 mr-2" />
+                    Start Your Journey
+                  </Link>
                 </Button>
               </div>
             </TabsContent>

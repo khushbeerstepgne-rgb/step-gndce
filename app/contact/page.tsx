@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Phone, Mail, MapPin, Clock, Send, CheckCircle2, AlertCircle, RefreshCw, MessageSquare } from "lucide-react"
+import { Phone, Mail, MapPin, Clock, Send, CheckCircle2, AlertCircle, RefreshCw, MessageSquare, FileText, Download, Eye } from "lucide-react"
 import { siteConfig } from "@/components/site-config"
 import { submitContactMessage } from "@/app/actions/contact"
 
@@ -177,6 +177,42 @@ export default function ContactPage() {
 
             {/* Contact Information */}
             <div className="space-y-6">
+              {/* STEP Official Brochure Card */}
+              <Card className="border-2 border-primary/25 shadow-md bg-linear-to-br from-primary/5 via-card to-card overflow-hidden">
+                <CardHeader className="pb-3">
+                  <div className="flex items-center gap-2.5">
+                    <div className="p-2.5 rounded-lg bg-primary/10 text-primary shrink-0">
+                      <FileText className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <CardTitle className="text-lg">STEP Official Brochure</CardTitle>
+                      <CardDescription className="text-xs">
+                        Prospectus, courses & incubation guide
+                      </CardDescription>
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    Explore our official institutional brochure covering year-long diplomas, 6-week/6-month industrial trainings, and startup incubation support.
+                  </p>
+                  <div className="flex flex-col sm:flex-row gap-2.5">
+                    <Button variant="default" size="sm" className="flex-1 gap-1.5" asChild>
+                      <a href="/docs/step-brochure.pdf" target="_blank" rel="noopener noreferrer">
+                        <Eye className="h-4 w-4" />
+                        View Brochure
+                      </a>
+                    </Button>
+                    <Button variant="outline" size="sm" className="flex-1 gap-1.5" asChild>
+                      <a href="/docs/step-brochure.pdf" download="STEP_GNDEC_Brochure.pdf">
+                        <Download className="h-4 w-4" />
+                        Download PDF
+                      </a>
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+
               <Card className="border shadow-sm bg-card">
                 <CardHeader className="pb-2">
                   <CardTitle className="flex items-center gap-2 text-lg">

@@ -23,6 +23,9 @@ type StartupFormData = {
   highlights: string[]
   fundingReceived?: string
   teamSize?: number
+  graduationYear?: number
+  incubationPeriod?: string
+  productsServices?: string
   isActive: boolean
 }
 
@@ -48,6 +51,9 @@ export function EditStartupClient({ startup }: EditStartupClientProps) {
     highlights: startup.highlights,
     fundingReceived: startup.fundingReceived || "",
     teamSize: startup.teamSize || undefined,
+    graduationYear: startup.graduationYear || undefined,
+    incubationPeriod: startup.incubationPeriod || "",
+    productsServices: startup.productsServices || "",
     isActive: startup.isActive,
   }
 

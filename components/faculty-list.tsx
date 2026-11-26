@@ -29,6 +29,7 @@ interface Faculty {
   designation: string
   department: string
   email: string
+  roleType?: string
   teachesDiploma: boolean
   teachesTraining: boolean
   isActive: boolean
@@ -132,7 +133,17 @@ export function FacultyList({ faculty }: FacultyListProps) {
       <TableBody>
         {faculty.map((member) => (
           <TableRow key={member.id}>
-            <TableCell className="font-medium">{member.name}</TableCell>
+            <TableCell className="font-medium">
+              <div className="flex items-center gap-2">
+                <span>{member.name}</span>
+                {member.roleType === "TRAINER" && (
+                  <Badge variant="outline" className="text-xs bg-amber-500/10 text-amber-700 border-amber-300">Trainer</Badge>
+                )}
+                {member.roleType === "STAFF" && (
+                  <Badge variant="outline" className="text-xs bg-purple-500/10 text-purple-700 border-purple-300">Staff</Badge>
+                )}
+              </div>
+            </TableCell>
             <TableCell>{member.designation}</TableCell>
             <TableCell>{member.department}</TableCell>
             <TableCell className="text-sm text-muted-foreground">{member.email}</TableCell>

@@ -20,6 +20,11 @@ interface EditFacultyClientProps {
     qualifications: string[]
     experience: string | null
     bio: string | null
+    roleType?: string
+    teachingProvided?: string[]
+    expertise?: string[]
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    projectsDelivered?: any
     teachesDiploma: boolean
     teachesTraining: boolean
     linkedIn: string | null
@@ -42,6 +47,10 @@ export function EditFacultyClient({ faculty }: EditFacultyClientProps) {
     qualifications: faculty.qualifications || [],
     experience: faculty.experience || "",
     bio: faculty.bio || "",
+    roleType: faculty.roleType || "FACULTY",
+    teachingProvided: faculty.teachingProvided || [],
+    expertise: faculty.expertise || [],
+    projectsDelivered: Array.isArray(faculty.projectsDelivered) ? faculty.projectsDelivered : [],
     teachesDiploma: faculty.teachesDiploma,
     teachesTraining: faculty.teachesTraining,
     linkedIn: faculty.linkedIn || "",
@@ -61,6 +70,10 @@ export function EditFacultyClient({ faculty }: EditFacultyClientProps) {
       formData.append("photoUrl", data.photoUrl || "")
       formData.append("specialization", data.specialization || "")
       formData.append("qualifications", JSON.stringify(data.qualifications || []))
+      formData.append("teachingProvided", JSON.stringify(data.teachingProvided || []))
+      formData.append("expertise", JSON.stringify(data.expertise || []))
+      formData.append("projectsDelivered", JSON.stringify(data.projectsDelivered || []))
+      formData.append("roleType", data.roleType || "FACULTY")
       formData.append("experience", data.experience || "")
       formData.append("bio", data.bio || "")
       formData.append("teachesDiploma", String(data.teachesDiploma))

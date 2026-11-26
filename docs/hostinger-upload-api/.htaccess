@@ -1,0 +1,21 @@
+# Place this .htaccess inside: public_html/uploads/step-gndec/.htaccess
+# It prevents any uploaded script from being executed by the web server.
+
+# Disable script execution
+<FilesMatch "\.(php|php5|php7|phtml|phar|pl|py|cgi|asp|aspx|sh|bash)$">
+    Order Deny,Allow
+    Deny from all
+</FilesMatch>
+
+# Prevent directory listing
+Options -Indexes
+
+# Set proper cache control for static media
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresDefault "access plus 1 month"
+    ExpiresByType image/jpeg "access plus 1 year"
+    ExpiresByType image/png "access plus 1 year"
+    ExpiresByType image/webp "access plus 1 year"
+    ExpiresByType application/pdf "access plus 1 month"
+</IfModule>

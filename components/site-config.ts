@@ -30,6 +30,7 @@ export const nav = {
         { label: "Startup Incubation", href: "/incubation", description: "Startup incubation and support programs" },
         { label: "Events", href: "/events", description: "Entrepreneurship events and workshops" },
         { label: "Startups & Support", href: "/startups", description: "Our incubated startup portfolio" },
+        { label: "Success Stories", href: "/startups?status=graduated", description: "Stories of our graduated startups and alumni" },
       ]
     },
     { label: "Faculty & Staff", href: "/faculty", description: "Meet our faculty and staff" },

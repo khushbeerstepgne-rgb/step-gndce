@@ -18,6 +18,20 @@ import { Textarea } from "@/components/ui/textarea"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Plus, X } from "lucide-react"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+
+export interface FacultyProjectItem {
+  title: string
+  description: string
+  imageUrl?: string
+  isPersonal?: boolean
+}
 
 export interface FacultyFormData {
   name: string
@@ -31,6 +45,10 @@ export interface FacultyFormData {
   qualifications: string[]
   experience?: string
   bio?: string
+  roleType: string
+  teachingProvided: string[]
+  expertise: string[]
+  projectsDelivered: FacultyProjectItem[]
   teachesDiploma: boolean
   teachesTraining: boolean
   linkedIn?: string
@@ -89,6 +107,10 @@ const defaultValues: FacultyFormData = {
   qualifications: [],
   experience: "",
   bio: "",
+  roleType: "FACULTY",
+  teachingProvided: [],
+  expertise: [],
+  projectsDelivered: [],
   teachesDiploma: false,
   teachesTraining: false,
   linkedIn: "",
@@ -110,9 +132,39 @@ export function FacultyForm({ initialData, onSubmit, isSubmitting }: FacultyForm
     name: "qualifications",
   })
 
+  const { fields: teachingFields, append: appendTeaching, remove: removeTeaching } = useFieldArray({
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    control: form.control as any,
+    name: "teachingProvided",
+  })
+
+  const { fields: expertiseFields, append: appendExpertise, remove: removeExpertise } = useFieldArray({
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    control: form.control as any,
+    name: "expertise",
+  })
+
+  const { fields: projectFields, append: appendProject, remove: removeProject } = useFieldArray({
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    control: form.control as any,
+    name: "projectsDelivered",
+  })
+
+  const handleFormSubmit = (data: FacultyFormData) => {
+    // Sanitize data so no empty bullets or checkpoints appear
+    const cleanData: FacultyFormData = {
+      ...data,
+      qualifications: (data.qualifications || []).filter((q) => typeof q === "string" && q.trim().length > 0),
+      teachingProvided: (data.teachingProvided || []).filter((t) => typeof t === "string" && t.trim().length > 0),
+      expertise: (data.expertise || []).filter((e) => typeof e === "string" && e.trim().length > 0),
+      projectsDelivered: (data.projectsDelivered || []).filter((p) => p && p.title && p.title.trim().length > 0),
+    }
+    return onSubmit(cleanData)
+  }
+
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+      <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-6">
         {/* Basic Information */}
         <Card>
           <CardHeader>
@@ -167,6 +219,32 @@ export function FacultyForm({ initialData, onSubmit, isSubmitting }: FacultyForm
                 )}
               />
 
+              <FormField
+                control={form.control}
+                name="roleType"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Profile Role *</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value || "FACULTY"}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select profile type" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="FACULTY">Faculty Member</SelectItem>
+                        <SelectItem value="STAFF">Administrative Staff</SelectItem>
+                        <SelectItem value="TRAINER">Trainer / Instructor</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormDescription>Select whether this profile is Faculty, Staff, or Trainer</FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <FormField
                 control={form.control}
                 name="specialization"
@@ -404,6 +482,199 @@ export function FacultyForm({ initialData, onSubmit, isSubmitting }: FacultyForm
             >
               <Plus className="h-4 w-4 mr-2" />
               Add Qualification
+            </Button>
+          </CardContent>
+        </Card>
+
+        {/* Teaching Provided */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Teaching Provided</CardTitle>
+            <CardDescription>
+              Specify subjects, courses, modules, or topics taught by this member
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {teachingFields.map((field, index) => (
+              <div key={field.id} className="flex items-center gap-2">
+                <FormField
+                  control={form.control}
+                  name={`teachingProvided.${index}`}
+                  render={({ field }) => (
+                    <FormItem className="flex-1">
+                      <FormControl>
+                        <Input placeholder="e.g. Full-Stack Web Development, Data Structures, Python" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => removeTeaching(index)}
+                >
+                  <X className="h-4 w-4" />
+                </Button>
+              </div>
+            ))}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => appendTeaching("")}
+            >
+              <Plus className="h-4 w-4 mr-2" />
+              Add Subject / Topic
+            </Button>
+          </CardContent>
+        </Card>
+
+        {/* Areas of Expertise */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Areas of Expertise</CardTitle>
+            <CardDescription>
+              Key professional skills, technologies, and specialist knowledge
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {expertiseFields.map((field, index) => (
+              <div key={field.id} className="flex items-center gap-2">
+                <FormField
+                  control={form.control}
+                  name={`expertise.${index}`}
+                  render={({ field }) => (
+                    <FormItem className="flex-1">
+                      <FormControl>
+                        <Input placeholder="e.g. Cloud Architecture, React/Next.js, Machine Learning, Embedded Systems" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => removeExpertise(index)}
+                >
+                  <X className="h-4 w-4" />
+                </Button>
+              </div>
+            ))}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => appendExpertise("")}
+            >
+              <Plus className="h-4 w-4 mr-2" />
+              Add Skill / Expertise
+            </Button>
+          </CardContent>
+        </Card>
+
+        {/* Projects Delivered */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Projects Delivered</CardTitle>
+            <CardDescription>
+              Personal projects completed or student projects guided with descriptions
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            {projectFields.map((field, index) => (
+              <div key={field.id} className="p-4 border rounded-lg space-y-4 relative bg-muted/20">
+                <div className="flex justify-between items-center">
+                  <span className="font-semibold text-sm">Project #{index + 1}</span>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => removeProject(index)}
+                    className="text-destructive hover:text-destructive"
+                  >
+                    <X className="h-4 w-4 mr-1" /> Remove
+                  </Button>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name={`projectsDelivered.${index}.title`}
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Project Title *</FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g. Smart IoT Agriculture System" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name={`projectsDelivered.${index}.isPersonal`}
+                    render={({ field }) => (
+                      <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 mt-6">
+                        <div className="space-y-0.5">
+                          <FormLabel className="text-sm">Personal Project</FormLabel>
+                          <FormDescription className="text-xs">
+                            Turn off if this was a student project guided
+                          </FormDescription>
+                        </div>
+                        <FormControl>
+                          <Checkbox
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                          />
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <FormField
+                  control={form.control}
+                  name={`projectsDelivered.${index}.description`}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Description</FormLabel>
+                      <FormControl>
+                        <Textarea placeholder="Brief project summary, deliverables, and outcomes..." rows={2} {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name={`projectsDelivered.${index}.imageUrl`}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Project Image / Link (optional)</FormLabel>
+                      <FormControl>
+                        <Input placeholder="https://..." {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+            ))}
+
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => appendProject({ title: "", description: "", isPersonal: true, imageUrl: "" })}
+            >
+              <Plus className="h-4 w-4 mr-2" />
+              Add Project Delivered
             </Button>
           </CardContent>
         </Card>

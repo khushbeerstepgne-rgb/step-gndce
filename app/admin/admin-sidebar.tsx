@@ -13,7 +13,8 @@ import {
   Calendar, 
   Rocket, 
   ArrowUpRight,
-  MessageSquare
+  MessageSquare,
+  ShieldCheck
 } from "lucide-react"
 
 export function AdminSidebar() {
@@ -172,6 +173,22 @@ export function AdminSidebar() {
             <div className="flex items-center gap-2.5">
               <Calendar className={`w-4 h-4 ${isLinkActive("/admin/events") ? "text-primary-foreground" : "text-indigo-500"}`} />
               <span>Events Calendar</span>
+            </div>
+          </Link>
+        </div>
+
+        {/* Administration & Security */}
+        <div className="space-y-1.5 pt-2 border-t">
+          <h3 className="px-3 text-xs font-bold text-muted-foreground uppercase tracking-wider">
+            Access &amp; Security
+          </h3>
+          <Link 
+            href="/admin/users" 
+            className={getLinkClasses("/admin/users")}
+          >
+            <div className="flex items-center gap-2.5">
+              <ShieldCheck className={`w-4 h-4 ${isLinkActive("/admin/users") ? "text-primary-foreground" : "text-purple-600"}`} />
+              <span>Admin Accounts &amp; Roles</span>
             </div>
           </Link>
         </div>

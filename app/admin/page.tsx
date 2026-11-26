@@ -3,7 +3,7 @@ import { redirect } from "next/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { FileText, Building2, BookOpen, LogOut, Shield, CalendarDays, GraduationCap, MessageSquare } from "lucide-react"
+import { FileText, Building2, BookOpen, LogOut, Shield, CalendarDays, GraduationCap, MessageSquare, ShieldCheck, KeyRound } from "lucide-react"
 import Link from "next/link"
 import { prisma } from "@/lib/prisma"
 
@@ -22,7 +22,7 @@ export default async function AdminDashboard() {
   const { user } = session
   
   // Fetch real counts from database
-  let noticesCount = 0, blogsCount = 0, startupsCount = 0, eventsCount = 0, coursesCount = 0, facultyCount = 0, applicationsCount = 0, pendingAppsCount = 0, contactCount = 0, unreadContactCount = 0
+  let noticesCount = 0, blogsCount = 0, startupsCount = 0, eventsCount = 0, coursesCount = 0, facultyCount = 0, applicationsCount = 0, pendingAppsCount = 0, contactCount = 0, unreadContactCount = 0, usersCount = 0
 
   try {
     const results = await Promise.all([
@@ -35,9 +35,10 @@ export default async function AdminDashboard() {
       prisma.application.count(),
       prisma.application.count({ where: { status: "PENDING" } }),
       prisma.contactMessage.count(),
-      prisma.contactMessage.count({ where: { status: "UNREAD" } })
+      prisma.contactMessage.count({ where: { status: "UNREAD" } }),
+      prisma.user.count()
     ])
-    ;[noticesCount, blogsCount, startupsCount, eventsCount, coursesCount, facultyCount, applicationsCount, pendingAppsCount, contactCount, unreadContactCount] = results
+    ;[noticesCount, blogsCount, startupsCount, eventsCount, coursesCount, facultyCount, applicationsCount, pendingAppsCount, contactCount, unreadContactCount, usersCount] = results
   } catch {
     // default 0
   }
@@ -188,7 +189,7 @@ export default async function AdminDashboard() {
       </div>
 
       {/* Quick Actions */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -210,7 +211,7 @@ export default async function AdminDashboard() {
               <Link href="/admin/events">Events</Link>
             </Button>
             <Button variant="outline" size="sm" className="w-full justify-start" asChild>
-              <Link href="/admin/startups">Startups</Link>
+              <Link href="/admin/startups">Startups &amp; Incubation</Link>
             </Button>
           </CardContent>
         </Card>
@@ -232,13 +233,37 @@ export default async function AdminDashboard() {
               </Link>
             </Button>
             <Button variant="outline" size="sm" className="w-full justify-start" asChild>
-              <Link href="/admin/courses">Courses & Diplomas</Link>
+              <Link href="/admin/courses">Courses &amp; Diplomas</Link>
             </Button>
             <Button variant="outline" size="sm" className="w-full justify-start" asChild>
-              <Link href="/admin/faculty">Faculty & Staff</Link>
+              <Link href="/admin/faculty">Faculty &amp; Staff</Link>
             </Button>
             <Button variant="outline" size="sm" className="w-full justify-start" asChild>
               <Link href="/admin/results">Student Results</Link>
+            </Button>
+          </CardContent>
+        </Card>
+
+        <Card className="border-purple-500/20 bg-purple-500/5">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-purple-900 dark:text-purple-300">
+              <ShieldCheck className="h-5 w-5 text-purple-600 dark:text-purple-400" />
+              Security &amp; Accounts
+            </CardTitle>
+            <CardDescription>
+              Manage admin users, roles, and security credentials ({usersCount} accounts)
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            <Button variant="outline" size="sm" className="w-full justify-start flex items-center gap-2" asChild>
+              <Link href="/admin/users">
+                <ShieldCheck className="w-4 h-4 text-purple-600" /> Admin Accounts &amp; Roles
+              </Link>
+            </Button>
+            <Button variant="outline" size="sm" className="w-full justify-start flex items-center gap-2" asChild>
+              <Link href="/admin/users?tab=my-account">
+                <KeyRound className="w-4 h-4 text-primary" /> Update My Password
+              </Link>
             </Button>
           </CardContent>
         </Card>

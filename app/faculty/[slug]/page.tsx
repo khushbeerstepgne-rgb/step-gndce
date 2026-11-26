@@ -12,7 +12,9 @@ import {
   Award, 
   Briefcase, 
   CheckCircle,
-  Linkedin
+  Linkedin,
+  BookOpen,
+  FolderGit2
 } from "lucide-react"
 import { notFound } from "next/navigation"
 import Link from "next/link"
@@ -173,116 +175,231 @@ export default async function FacultyDetailPage({ params }: FacultyDetailPagePro
           </div>
 
           {/* Tabs for Additional Information */}
-          <Tabs defaultValue="qualifications" className="w-full">
-            <TabsList className="grid w-full grid-cols-2 lg:grid-cols-3">
-              <TabsTrigger value="qualifications">Qualifications</TabsTrigger>
-              <TabsTrigger value="programs">Teaching Programs</TabsTrigger>
-              <TabsTrigger value="expertise">Areas of Expertise</TabsTrigger>
-            </TabsList>
+          {(() => {
+            const validQualifications = (faculty.qualifications || []).filter(
+              (q) => typeof q === "string" && q.trim().length > 0
+            )
+            const validTeaching = (faculty.teachingProvided || []).filter(
+              (t) => typeof t === "string" && t.trim().length > 0
+            )
+            const validExpertise = (faculty.expertise || []).filter(
+              (e) => typeof e === "string" && e.trim().length > 0
+            )
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            const projects = Array.isArray(faculty.projectsDelivered) ? (faculty.projectsDelivered as any[]) : []
 
-            <TabsContent value="qualifications" className="space-y-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <GraduationCap className="h-5 w-5" />
-                    Educational Qualifications
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  {faculty.qualifications && faculty.qualifications.length > 0 ? (
-                    <ul className="space-y-3">
-                      {faculty.qualifications.map((qual, index) => (
-                        <li key={index} className="flex items-start gap-3">
-                          <CheckCircle className="h-5 w-5 text-primary mt-0.5 shrink-0" />
-                          <span>{qual}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="text-muted-foreground italic">
-                      Qualification details coming soon...
-                    </p>
-                  )}
-                </CardContent>
-              </Card>
-            </TabsContent>
+            return (
+              <Tabs defaultValue="teaching" className="w-full">
+                <TabsList className="grid w-full grid-cols-2 lg:grid-cols-4">
+                  <TabsTrigger value="teaching">Teaching Provided</TabsTrigger>
+                  <TabsTrigger value="expertise">Areas of Expertise</TabsTrigger>
+                  <TabsTrigger value="projects">Projects Delivered</TabsTrigger>
+                  <TabsTrigger value="qualifications">Qualifications</TabsTrigger>
+                </TabsList>
 
-            <TabsContent value="programs" className="space-y-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Teaching Programs</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    {faculty.teachesDiploma && (
-                      <div>
-                        <h3 className="font-semibold mb-2 flex items-center gap-2">
-                          <GraduationCap className="h-4 w-4 text-primary" />
-                          Diploma Programs
-                        </h3>
-                        <p className="text-sm text-muted-foreground mb-3">
-                          Teaches comprehensive year-long diploma courses in {faculty.department}.
-                        </p>
-                        <Button variant="outline" size="sm" asChild>
-                          <Link href="/diplomas">View All Diplomas</Link>
-                        </Button>
+                {/* Teaching Provided Tab */}
+                <TabsContent value="teaching" className="space-y-6">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2">
+                        <BookOpen className="h-5 w-5 text-primary" />
+                        Teaching Provided & Courses
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-6">
+                      {validTeaching.length > 0 ? (
+                        <div>
+                          <h4 className="font-semibold text-sm mb-3 text-muted-foreground uppercase tracking-wide">
+                            Subjects & Modules Taught
+                          </h4>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            {validTeaching.map((subject, index) => (
+                              <div key={index} className="flex items-start gap-2.5 p-3 rounded-md bg-muted/30 border">
+                                <CheckCircle className="h-4 w-4 text-primary mt-0.5 shrink-0" />
+                                <span className="text-sm font-medium">{subject}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      ) : null}
+
+                      <div className="pt-2 border-t space-y-4">
+                        <h4 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">
+                          Program Assignments
+                        </h4>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          {faculty.teachesDiploma && (
+                            <div className="p-4 rounded-lg border bg-brand-50/50 dark:bg-brand-950/20">
+                              <h3 className="font-semibold mb-1 flex items-center gap-2">
+                                <GraduationCap className="h-4 w-4 text-primary" />
+                                Diploma Programs
+                              </h3>
+                              <p className="text-sm text-muted-foreground mb-3">
+                                Teaches comprehensive year-long diploma courses in {faculty.department}.
+                              </p>
+                              <Button variant="outline" size="sm" asChild>
+                                <Link href="/diplomas">View All Diplomas</Link>
+                              </Button>
+                            </div>
+                          )}
+
+                          {faculty.teachesTraining && (
+                            <div className="p-4 rounded-lg border bg-brand-50/50 dark:bg-brand-950/20">
+                              <h3 className="font-semibold mb-1 flex items-center gap-2">
+                                <Briefcase className="h-4 w-4 text-primary" />
+                                Industrial Training Programs
+                              </h3>
+                              <p className="text-sm text-muted-foreground mb-3">
+                                Conducts intensive industrial training and hands-on laboratory workshops.
+                              </p>
+                              <Button variant="outline" size="sm" asChild>
+                                <Link href="/industrial-trainings">View All Trainings</Link>
+                              </Button>
+                            </div>
+                          )}
+
+                          {!faculty.teachesDiploma && !faculty.teachesTraining && validTeaching.length === 0 && (
+                            <p className="text-muted-foreground italic col-span-2">
+                              Teaching program details coming soon...
+                            </p>
+                          )}
+                        </div>
                       </div>
-                    )}
+                    </CardContent>
+                  </Card>
+                </TabsContent>
 
-                    {faculty.teachesTraining && (
-                      <div>
-                        <h3 className="font-semibold mb-2 flex items-center gap-2">
-                          <Briefcase className="h-4 w-4 text-primary" />
-                          Industrial Training Programs
-                        </h3>
-                        <p className="text-sm text-muted-foreground mb-3">
-                          Conducts intensive 6-week and 6-month industrial training programs.
-                        </p>
-                        <Button variant="outline" size="sm" asChild>
-                          <Link href="/industrial-trainings">View All Trainings</Link>
-                        </Button>
-                      </div>
-                    )}
+                {/* Areas of Expertise Tab */}
+                <TabsContent value="expertise" className="space-y-6">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2">
+                        <Award className="h-5 w-5 text-primary" />
+                        Areas of Expertise & Skills
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-6">
+                      {validExpertise.length > 0 && (
+                        <div>
+                          <h4 className="font-semibold text-sm mb-3 text-muted-foreground uppercase tracking-wide">
+                            Core Competencies
+                          </h4>
+                          <div className="flex flex-wrap gap-2">
+                            {validExpertise.map((skill, index) => (
+                              <Badge key={index} variant="secondary" className="px-3 py-1 text-sm font-medium">
+                                {skill}
+                              </Badge>
+                            ))}
+                          </div>
+                        </div>
+                      )}
 
-                    {!faculty.teachesDiploma && !faculty.teachesTraining && (
-                      <p className="text-muted-foreground italic">
-                        Teaching program details coming soon...
-                      </p>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-            </TabsContent>
+                      {faculty.specialization && (
+                        <div className="pt-2">
+                          <h4 className="font-semibold text-sm mb-2 text-muted-foreground uppercase tracking-wide">
+                            Specialization Overview
+                          </h4>
+                          <p className="text-muted-foreground leading-relaxed">
+                            {faculty.specialization}
+                          </p>
+                        </div>
+                      )}
 
-            <TabsContent value="expertise" className="space-y-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Award className="h-5 w-5" />
-                    Areas of Expertise
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  {faculty.specialization ? (
-                    <div className="prose dark:prose-invert max-w-none">
-                      <p className="text-muted-foreground leading-relaxed">
-                        {faculty.specialization}
-                      </p>
-                      
-                      <div className="mt-6 p-4 bg-brand-50 dark:bg-brand-950 rounded-lg">
-                        <h4 className="text-sm font-semibold mb-2">Department</h4>
+                      <div className="p-4 bg-muted/40 rounded-lg">
+                        <h4 className="text-sm font-semibold mb-1">Department</h4>
                         <p className="text-sm text-muted-foreground">{faculty.department}</p>
                       </div>
-                    </div>
-                  ) : (
-                    <p className="text-muted-foreground italic">
-                      Expertise details coming soon...
-                    </p>
-                  )}
-                </CardContent>
-              </Card>
-            </TabsContent>
-          </Tabs>
+
+                      {!faculty.specialization && validExpertise.length === 0 && (
+                        <p className="text-muted-foreground italic">
+                          Expertise details coming soon...
+                        </p>
+                      )}
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+
+                {/* Projects Delivered Tab */}
+                <TabsContent value="projects" className="space-y-6">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2">
+                        <FolderGit2 className="h-5 w-5 text-primary" />
+                        Projects Delivered & Guided
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      {projects.length > 0 ? (
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                          {projects.map((proj, idx) => (
+                            <div key={idx} className="border rounded-lg p-5 flex flex-col justify-between space-y-3 bg-card shadow-xs">
+                              <div>
+                                <div className="flex items-center justify-between gap-2 mb-2">
+                                  <h3 className="font-bold text-base">{proj.title}</h3>
+                                  <Badge variant={proj.isPersonal ? "default" : "secondary"} className="text-xs shrink-0">
+                                    {proj.isPersonal ? "Personal Project" : "Student Guided"}
+                                  </Badge>
+                                </div>
+                                {proj.description && (
+                                  <p className="text-sm text-muted-foreground leading-relaxed">
+                                    {proj.description}
+                                  </p>
+                                )}
+                              </div>
+                              {proj.imageUrl && (
+                                <div className="pt-2">
+                                  <a
+                                    href={proj.imageUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-xs text-primary hover:underline inline-flex items-center gap-1 font-medium"
+                                  >
+                                    View Project / Resource &rarr;
+                                  </a>
+                                </div>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="text-muted-foreground italic">
+                          Projects delivered details coming soon...
+                        </p>
+                      )}
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+
+                {/* Qualifications Tab (Bug fixed: no empty checkpoints!) */}
+                <TabsContent value="qualifications" className="space-y-6">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2">
+                        <GraduationCap className="h-5 w-5 text-primary" />
+                        Educational Qualifications
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      {validQualifications.length > 0 ? (
+                        <ul className="space-y-3">
+                          {validQualifications.map((qual, index) => (
+                            <li key={index} className="flex items-start gap-3">
+                              <CheckCircle className="h-5 w-5 text-primary mt-0.5 shrink-0" />
+                              <span className="font-medium text-foreground">{qual}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="text-muted-foreground italic">
+                          Qualification details coming soon...
+                        </p>
+                      )}
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+              </Tabs>
+            )
+          })()}
         </div>
       </Container>
     </div>

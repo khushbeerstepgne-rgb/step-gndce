@@ -132,23 +132,23 @@ export default async function StartupsPage() {
                           ))}
                         </ul>
                       </div>
-                        {/* <Button variant="outline" size="sm" className="flex-1" asChild>
-                          <Link href={`/startups/${startup.slug}`}>View Details</Link>
-                          </Button> */}
-                        <div className="flex gap-2 mt-4">
-                        {startup.websiteUrl && (
-                          <Button variant="ghost" size="sm" className="flex-1" asChild>
-                            <a
-                              href={startup.websiteUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                             View Details 
-                              <ExternalLink className="h-4 w-4" />
-                            </a>
+                        <div className="flex gap-2 mt-4 pt-2 border-t">
+                          <Button variant="outline" size="sm" className="flex-1" asChild>
+                            <Link href={`/startups/${startup.slug}`}>View Profile</Link>
                           </Button>
-                        )}
-                      </div>
+                          {startup.websiteUrl && (
+                            <Button variant="ghost" size="sm" asChild>
+                              <a
+                                href={startup.websiteUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                title="Visit Website"
+                              >
+                                <ExternalLink className="h-4 w-4" />
+                              </a>
+                            </Button>
+                          )}
+                        </div>
                     </CardContent>
                   </Card>
                 ))}

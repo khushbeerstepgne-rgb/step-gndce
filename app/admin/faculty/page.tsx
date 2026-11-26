@@ -23,6 +23,7 @@ export default async function AdminFacultyPage() {
       email: true,
       teachesDiploma: true,
       teachesTraining: true,
+      roleType: true,
       isActive: true,
     },
   })
@@ -30,6 +31,8 @@ export default async function AdminFacultyPage() {
   const activeFaculty = allFaculty.filter((f) => f.isActive)
   const diplomaFaculty = allFaculty.filter((f) => f.teachesDiploma)
   const trainingFaculty = allFaculty.filter((f) => f.teachesTraining)
+  const staffMembers = allFaculty.filter((f) => f.roleType === "STAFF")
+  const trainers = allFaculty.filter((f) => f.roleType === "TRAINER")
 
   return (
     <div className="space-y-6">
@@ -108,12 +111,18 @@ export default async function AdminFacultyPage() {
         </CardHeader>
         <CardContent>
           <Tabs defaultValue="all" className="w-full">
-            <TabsList>
+            <TabsList className="flex flex-wrap">
               <TabsTrigger value="all">
                 All ({allFaculty.length})
               </TabsTrigger>
               <TabsTrigger value="active">
                 Active ({activeFaculty.length})
+              </TabsTrigger>
+              <TabsTrigger value="trainers">
+                Trainers ({trainers.length})
+              </TabsTrigger>
+              <TabsTrigger value="staff">
+                Staff ({staffMembers.length})
               </TabsTrigger>
               <TabsTrigger value="diploma">
                 Diploma ({diplomaFaculty.length})
@@ -129,6 +138,14 @@ export default async function AdminFacultyPage() {
 
             <TabsContent value="active" className="mt-6">
               <FacultyList faculty={activeFaculty} />
+            </TabsContent>
+
+            <TabsContent value="trainers" className="mt-6">
+              <FacultyList faculty={trainers} />
+            </TabsContent>
+
+            <TabsContent value="staff" className="mt-6">
+              <FacultyList faculty={staffMembers} />
             </TabsContent>
 
             <TabsContent value="diploma" className="mt-6">
