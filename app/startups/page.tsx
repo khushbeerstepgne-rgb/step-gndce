@@ -6,9 +6,33 @@ import { Building2, TrendingUp, ExternalLink, Rocket } from "lucide-react"
 import Link from "next/link"
 import { prisma } from "@/lib/prisma"
 
+export const dynamic = "force-dynamic"
+
 export const metadata = {
   title: "Startups",
   description: "Discover the innovative startups incubated at STEP Institute"
+}
+
+const IT_SECTOR_PATTERN =
+  /(?:^|\W)(?:it|ites|i\.t\.|infotech|cs\s*[\/&,-]\s*it|information\s+technology|software(?:\s+(?:development|services|solutions))?|saas|web(?:\s+(?:development|design|services|solutions|tech))?|mobile\s+app(?:lication)?s?|app\s+development|cloud(?:\s+(?:computing|services))?|cyber\s*security|devops|networking|computer(?:\s+(?:science|services|systems))?|computing|database|erp|crm|data\s+(?:science|analytics)|analytics|artificial\s+intelligence|ai|machine\s+learning|ml|blockchain|e-?commerce|digital(?:\s+(?:marketing|solutions|services|media))?|edtech|fintech|healthtech|it\s+consultancy)(?=\W|$)|^(?:tech|technology)$/i
+
+const IT_TEXT_PATTERN =
+  /\b(?:information\s+technology|infotech|software\s+(?:development|company|solutions|services|engineering|consulting)|web\s+(?:development|design|solutions|services|applications?)|mobile\s+app(?:lication)?\s+development|saas|cloud\s+(?:computing|services|solutions)|cyber\s*security|digital\s+marketing|seo\s+services|full[- ]stack)\b/i
+
+const IT_ACRONYM_PATTERN = /(?:^|\W)(?:IT|I\.T\.|ITES)(?=\W|$)/
+
+function isItStartup(startup: {
+  sector: string
+  name: string
+  description: string
+  highlights: string[]
+}): boolean {
+  if (IT_SECTOR_PATTERN.test(startup.sector.trim())) {
+    return true
+  }
+
+  const searchableText = [startup.name, startup.description, ...startup.highlights].join(" ")
+  return IT_TEXT_PATTERN.test(searchableText) || IT_ACRONYM_PATTERN.test(searchableText)
 }
 
 export default async function StartupsPage() {
@@ -16,6 +40,17 @@ export default async function StartupsPage() {
     where: { isActive: true },
     orderBy: { createdAt: "desc" },
   })
+
+  const itStartups: typeof startups = []
+  const remainingStartups: typeof startups = []
+  for (const startup of startups) {
+    if (isItStartup(startup)) {
+      itStartups.push(startup)
+    } else {
+      remainingStartups.push(startup)
+    }
+  }
+  const orderedStartups = [...itStartups, ...remainingStartups]
 
   const totalStartups = startups.length
   const startupsOnly = startups.filter((s) => s.type === "STARTUP")
@@ -70,7 +105,7 @@ export default async function StartupsPage() {
             <>
               {/* Startup Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {startups.map((startup) => (
+                {orderedStartups.map((startup) => (
                   <Card key={startup.id} className="hover:shadow-md transition-shadow">
                     <CardHeader>
                       <div className="flex items-start justify-between">
